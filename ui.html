@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>PC Deck</title>
+<style>
+  :root {
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-hi: rgba(255, 255, 255, 0.10);
+    --glass-pill: rgba(255, 255, 255, 0.075);
+    --border: rgba(255, 255, 255, 0.06);
+    --border-subtle: rgba(255, 255, 255, 0.04);
+    --txt: #ffffff;
+    --muted: rgba(235, 235, 245, 0.60);
+    --blue: #0A84FF;
+    --cyan: #64D2FF;
+    --green: #30D158;
+    --red: #FF453A;
+    --purple: #BF5AF2;
+    --amber: #FFD60A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #05060b; color: var(--txt); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+
+  /* Ambient Liquid Glass Mesh Backdrop */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background: radial-gradient(120% 100% at 15% 10%, #0d1d42 0%, #070913 55%, #04050a 100%);
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.48; }
+  .orb1 { width: 46vw; height: 46vw; left: -10vw; top: -14vw; background: radial-gradient(circle, #0A84FF, transparent 70%); }
+  .orb2 { width: 42vw; height: 42vw; right: -8vw; bottom: -16vw; background: radial-gradient(circle, #5E5CE6, transparent 70%); }
+  .orb3 { width: 32vw; height: 32vw; left: 38vw; top: 30vh; background: radial-gradient(circle, #30D15833, transparent 70%); }
+
+  .app { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 10px 14px 12px; gap: 10px; }
+
+  /* Liquid Glass Surface */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+    border-radius: 22px;
+  }
+  .glass-sm {
+    background: var(--glass-pill);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: none;
+    box-shadow: none;
+    border-radius: 16px;
+  }
+  .tap { transition: transform 0.14s cubic-bezier(.2,.8,.2,1), background 0.18s ease, border-color 0.18s ease; cursor: pointer; }
+  .tap:active { transform: scale(0.95); }
+
+  /* Top Bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 36px; gap: 8px; flex-shrink: 0; }
+  .status-pill { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .dot.off { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+  .seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); gap: 3px; flex-shrink: 0; }
+  .top-left { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .info-btn { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .info-btn svg { width: 15px; height: 15px; }
+  .about-card { align-items: center; text-align: center; gap: 10px; }
+  .about-avatar { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.22); box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: rgba(255,255,255,0.08); }
+  .tg-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; border-radius: 14px; border: none; background: #2AABEE; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tg-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .seg-btn { padding: 5px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--muted); transition: all 0.2s; cursor: pointer; }
+  .topbar .seg-btn { padding: 5px 10px; }
+  .seg-btn.active { background: var(--blue); color: #fff; box-shadow: 0 2px 10px rgba(10,132,255,0.45); }
+
+  /* Inline Top Navbar */
+  .nav-bar {
+    display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .dock-btn {
+    display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  }
+  .dock-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .dock-btn.active { background: var(--blue); color: #fff; box-shadow: 0 3px 12px rgba(10,132,255,0.45); }
+
+  /* Stage & Sections */
+  .stage { position: relative; flex: 1; min-height: 0; }
+  .sec { position: absolute; inset: 0; display: none; gap: 12px; }
+  .sec.active { display: flex; }
+
+  /* Home 2-Column Hero */
+  .home-left { flex: 0.47; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .home-right { flex: 0.53; display: flex; flex-direction: column; min-width: 0; }
+  .sys-card { flex: 1; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 0; }
+  .card-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .ring-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 0; }
+  .ring-tile {
+    background: rgba(255, 255, 255, 0.055); border-radius: 18px; padding: 10px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0;
+  }
+  .tile-hdr { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .tile-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); }
+  .tile-temp { font-size: 11px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .tile-temp.gpu { color: var(--green); }
+  .ring-wrap { position: relative; width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; flex-shrink: 1; min-height: 0; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-center { position: absolute; text-align: center; }
+  .ring-val { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .ring-sub { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; color: var(--muted); margin-top: 2px; }
+  .tile-mem { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+  .tile-mem-txt { font-size: 10px; font-weight: 600; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .mem-bar { width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .mem-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s cubic-bezier(.2,.8,.2,1); }
+  .mem-fill.ram { background: linear-gradient(90deg, #5E5CE6, #BF5AF2); }
+  .mem-fill.vram { background: linear-gradient(90deg, #FF9F0A, #FFD60A); }
+  .mini-strip { display: flex; gap: 8px; height: 34px; flex-shrink: 0; }
+  .mini-chip {
+    flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+    border-radius: 12px; background: rgba(255, 255, 255, 0.055); font-size: 11px; font-weight: 600;
+  }
+  .mini-k { color: var(--muted); }
+  .mini-v { color: var(--txt); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sys-actions { display: flex; gap: 8px; height: 38px; flex-shrink: 0; }
+  .sys-pill {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: none;
+    color: rgba(255, 255, 255, 0.92); font-size: 12px; font-weight: 600;
+  }
+  .sys-pill svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* Now Playing Hero */
+  .media-card { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .media-top { display: flex; align-items: center; justify-content: space-between; }
+  .app-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--cyan); background: rgba(100,210,255,0.14); border: 1px solid rgba(100,210,255,0.3); }
+  .art-wrap {
+    flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; position: relative;
+    background: rgba(255,255,255,0.04); border: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .art-wrap img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .art-fallback { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.22); }
+  .art-fallback svg { width: 48px; height: 48px; }
+  .track-meta { display: flex; flex-direction: column; gap: 2px; }
+  .track-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scrubber-row { display: flex; align-items: center; gap: 10px; }
+  .time-lbl { font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; }
+  .time-lbl.r { text-align: right; }
+
+  /* Custom iOS Glass Capsule Slider */
+  .cap-slider {
+    position: relative; flex: 1; height: 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); overflow: hidden; cursor: pointer; touch-action: none;
+  }
+  .cap-slider.thick { height: 28px; border-radius: 14px; border: 1px solid var(--border-subtle); }
+  .cap-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, var(--blue), var(--cyan)); border-radius: inherit; pointer-events: none; }
+
+  .transport { display: flex; align-items: center; gap: 8px; height: 46px; flex-shrink: 0; }
+  .t-btn {
+    flex: 1; height: 100%; display: flex; align-items: center; justify-content: center;
+    border-radius: 16px; background: rgba(255,255,255,0.07); border: none;
+    color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .t-btn svg { width: 18px; height: 18px; }
+  .t-btn.play { flex: 1.35; background: var(--blue); border: none; box-shadow: 0 6px 18px rgba(10,132,255,0.4); }
+  .t-btn.play svg { width: 20px; height: 20px; }
+
+  /* Sound Section: Interactive Rotary Volume Rings + App Mixer */
+  .sec-col { flex-direction: column; }
+  .sound-body { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  .vslider-card { flex: 0.30; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .vol-ring-wrap { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+  .vol-ring {
+    position: relative; width: 152px; height: 152px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; touch-action: none;
+  }
+  .vol-ring svg { width: 100%; height: 100%; overflow: visible; }
+  .vol-ring-center { position: absolute; text-align: center; pointer-events: none; }
+  .vol-ring-pct { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .vol-ring-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; color: var(--muted); margin-top: 2px; }
+  .vol-ring.muted .dial-arc { stroke: var(--red) !important; }
+  .vol-ring.muted .vol-ring-pct { color: var(--red); }
+  .vslider-actions { width: 100%; display: flex; gap: 6px; }
+  .pill-act {
+    flex: 1; padding: 9px 10px; border-radius: 14px; text-align: center; font-size: 12px; font-weight: 700;
+    background: var(--glass-pill); border: none; color: var(--txt);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pill-act svg { width: 14px; height: 14px; }
+  .pill-act.danger { background: rgba(255,69,58,0.22); border-color: rgba(255,69,58,0.5); color: var(--red); }
+  .pill-act.discord { background: rgba(88,101,242,0.28); border-color: rgba(88,101,242,0.55); color: #c7d2fe; }
+
+  .list-card { flex: 0.70; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .scroll-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .scroll-list::-webkit-scrollbar { width: 0; }
+  .mixer-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
+    background: rgba(255,255,255,0.055); border: none;
+  }
+  .mixer-name { width: 120px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mixer-pct { width: 42px; text-align: right; font-size: 12px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .mute-sq { width: 38px; height: 34px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); border: none; color: #fff; }
+  .mute-sq.muted { background: rgba(255,69,58,0.22); border: none; color: var(--red); }
+  .mute-sq svg { width: 16px; height: 16px; }
+
+  /* System Controls & ARGB */
+  .split-2 { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  .quick-col { flex: 0.36; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .action-row {
+    flex: 1; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px;
+    background: rgba(255,255,255,0.06); border: none;
+  }
+  .icon-badge { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+  .icon-badge svg { width: 20px; height: 20px; }
+  .row-txt { flex: 1; min-width: 0; }
+  .row-t { font-size: 14px; font-weight: 700; }
+  .row-s { font-size: 11px; color: var(--muted); }
+  .end-btn { padding: 7px 14px; border-radius: 12px; background: rgba(255,69,58,0.2); border: 1px solid rgba(255,69,58,0.45); color: var(--red); font-size: 12px; font-weight: 700; }
+
+  /* ARGB Wheel & Effects Overlay */
+  .wheel-card { flex: 0.50; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; min-height: 0; }
+  .wheel-hdr { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .hex-pill { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid var(--border-subtle); font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+  .hex-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #fff; }
+  .wheel-box { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  #rgbCanvas { touch-action: none; cursor: crosshair; }
+  .swatches { display: flex; gap: 10px; }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .swatch.active { border: 3px solid #fff; transform: scale(1.12); }
+
+  .rgb-right { flex: 0.50; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .rgb-panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .fx-trigger { flex: 1; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .fx-val { font-size: 16px; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+  .fx-pill { padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,0.09); border: 1px solid var(--border-subtle); font-size: 12px; font-weight: 700; }
+
+  .fx-overlay {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.52);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .fx-overlay.open { opacity: 1; pointer-events: auto; }
+  .fx-modal { width: min(640px, 90vw); padding: 18px; display: flex; flex-direction: column; gap: 12px; transform: translateY(14px); transition: transform 0.2s ease; }
+  .fx-overlay.open .fx-modal { transform: translateY(0); }
+  .fx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .fx-btn {
+    padding: 11px 8px; border-radius: 14px; text-align: center; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,0.07); border: none; color: var(--muted); cursor: pointer;
+  }
+  .fx-btn.active { background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(10,132,255,0.4); }
+
+  /* Power & Apps & Mouse */
+  .power-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  .power-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
+  .power-ic { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .power-ic svg { width: 26px; height: 26px; }
+  .power-lbl { font-size: 16px; font-weight: 700; }
+
+  .tools-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tool-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 18px; background: rgba(255,255,255,0.06); border: none; padding: 12px; }
+
+  .mouse-kpis { display: flex; gap: 10px; flex-shrink: 0; }
+  .kpi-card { flex: 1; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .kpi-v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+  /* Toast & Dialog */
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 80;
+    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(30,30,38,0.92); border: 1px solid var(--border); opacity: 0; pointer-events: none; transition: all 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-card { width: min(380px, 88vw); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0,0,0,0.35); color: #fff; font-size: 14px; outline: none; }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .m-btn { padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.1); color: #fff; border: none; cursor: pointer; }
+  .m-btn.primary { background: var(--blue); }
+  .m-btn.danger { background: var(--red); }
+  .empty-msg { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="app">
+  <!-- Top Status & Navbar -->
+  <div class="topbar">
+    <div class="top-left">
+      <div class="glass-sm status-pill tap" onclick="openServerModal()">
+        <span class="dot" id="liveDot"></span>
+        <span id="clockTxt">--:--</span>
+      </div>
+      <div class="glass-sm info-btn tap" onclick="openAboutModal()" title="About">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </div>
+    </div>
+
+    <div class="nav-bar" id="dock"></div>
+
+    <div class="seg">
+      <div class="seg-btn active" id="modeUsb" onclick="switchMode('usb')">USB</div>
+      <div class="seg-btn" id="modeWifi" onclick="switchMode('wifi')">Wi-Fi</div>
+    </div>
+  </div>
+
+  <!-- Full-Width Stage -->
+  <div class="stage">
+    <!-- 0: HOME -->
+    <section class="sec active" id="sec-0">
+      <div class="home-left">
+        <div class="glass sys-card">
+          <div class="ring-grid">
+            <div class="ring-tile">
+              <div class="tile-hdr"><span class="tile-lbl">CPU</span><span class="tile-temp" id="cpuTempSub">--°C</span></div>
+              <div class="ring-wrap">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9"/>
+                  <circle id="cpuArc" cx="60" cy="60" r="50" fill="none" stroke="url(#gradCpu)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                  <defs><linearGradient id="gradCpu" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0A84FF"/><stop offset="100%" stop-color="#64D2FF"/></linearGradient></defs>
+                </svg>
+                <div class="ring-center"><div class="ring-val" id="cpuVal">--%</div><div class="ring-sub">LOAD</div></div>
+              </div>
+              <div class="tile-mem">
+                <div class="tile-mem-txt" id="ramSub">RAM -- / -- GB</div>
+                <div class="mem-bar"><div class="mem-fill ram" id="ramBar"></div></div>
+              </div>
+            </div>
+            <div class="ring-tile">
+              <div class="tile-hdr"><span class="tile-lbl">GPU</span><span class="tile-temp gpu" id="gpuTempSub">--°C</span></div>
+              <div class="ring-wrap">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9"/>
+                  <circle id="gpuArc" cx="60" cy="60" r="50" fill="none" stroke="url(#gradGpu)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                  <defs><linearGradient id="gradGpu" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#30D158"/><stop offset="100%" stop-color="#64D2FF"/></linearGradient></defs>
+                </svg>
+                <div class="ring-center"><div class="ring-val" id="gpuVal">--%</div><div class="ring-sub">LOAD</div></div>
+              </div>
+              <div class="tile-mem">
+                <div class="tile-mem-txt" id="vramSub">VRAM -- / -- GB</div>
+                <div class="mem-bar"><div class="mem-fill vram" id="vramBar"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="mini-strip">
+            <div class="mini-chip"><span class="mini-k">C:</span><span class="mini-v" id="diskVal">--%</span></div>
+            <div class="mini-chip tap" onclick="selectTab(1)"><span class="mini-k">Vol</span><span class="mini-v" id="volVal">--%</span></div>
+            <div class="mini-chip"><span class="mini-k">Up</span><span class="mini-v" id="upVal">--h</span></div>
+          </div>
+          <div class="sys-actions">
+            <div class="sys-pill tap" onclick="fireAction('ram_clean','Clean RAM')">
+              <svg style="color:var(--cyan)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+              Clean RAM
+            </div>
+            <div class="sys-pill tap" onclick="confirmAction('end_all','End All Tasks','Close all open desktop windows?')">
+              <svg style="color:#FF6961" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9l6 6m0-6l-6 6"/></svg>
+              End Tasks
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-right">
+        <div class="glass media-card">
+          <div class="media-top">
+            <span class="card-lbl">Now Playing</span>
+            <span class="app-badge" id="mApp">Idle</span>
+          </div>
+          <div class="art-wrap">
+            <img id="mThumb" alt="" />
+            <div class="art-fallback" id="mArtFallback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+          </div>
+          <div class="track-meta">
+            <div class="track-title" id="mTitle">Nothing Playing</div>
+            <div class="track-artist" id="mArtist">Play media on your PC</div>
+          </div>
+          <div class="scrubber-row">
+            <span class="time-lbl" id="mPos">0:00</span>
+            <div class="cap-slider" id="mScrubber"><div class="cap-fill" id="mFill"></div></div>
+            <span class="time-lbl r" id="mDur">0:00</span>
+          </div>
+          <div class="transport">
+            <div class="t-btn tap" onclick="mediaCtrl('prev')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></div>
+            <div class="t-btn tap" onclick="mediaCtrl('skip_back')">-10s</div>
+            <div class="t-btn play tap" id="mPlayBtn" onclick="mediaCtrl('play_pause')"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+            <div class="t-btn tap" onclick="mediaCtrl('skip_fwd')">+10s</div>
+            <div class="t-btn tap" onclick="mediaCtrl('next')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1: SOUND -->
+    <section class="sec sec-col" id="sec-1">
+      <div style="display:flex;justify-content:center">
+        <div class="seg">
+          <div class="seg-btn active" id="sndOutTab" onclick="setSoundTab(true)">Output & Media</div>
+          <div class="seg-btn" id="sndMicTab" onclick="setSoundTab(false)">Microphone & Discord</div>
+        </div>
+      </div>
+      <div class="sound-body" id="sndOutBody">
+        <div class="glass vslider-card">
+          <span class="card-lbl">Master Volume</span>
+          <div class="vol-ring-wrap">
+            <div class="vol-ring" id="masterCap">
+              <svg viewBox="0 0 120 120">
+                <defs><linearGradient id="gradMaster" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0A84FF"/><stop offset="100%" stop-color="#64D2FF"/></linearGradient></defs>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10" stroke-linecap="round" stroke-dasharray="235.62 314.16" transform="rotate(135 60 60)"/>
+                <circle id="masterArc" class="dial-arc" cx="60" cy="60" r="50" fill="none" stroke="url(#gradMaster)" stroke-width="10" stroke-linecap="round" stroke-dasharray="235.62 314.16" stroke-dashoffset="117.81" transform="rotate(135 60 60)"/>
+                <circle id="masterKnob" cx="60" cy="10" r="6" fill="#fff" style="filter:drop-shadow(0 1px 4px rgba(0,0,0,0.45))"/>
+              </svg>
+              <div class="vol-ring-center"><div class="vol-ring-pct" id="masterPct">50%</div><div class="vol-ring-sub">OUTPUT</div></div>
+            </div>
+          </div>
+          <div class="vslider-actions">
+            <div class="pill-act tap" id="masterMuteBtn" onclick="toggleMasterMute()">Mute</div>
+          </div>
+        </div>
+        <div class="glass list-card">
+          <span class="card-lbl">App Volume Mixer</span>
+          <div class="scroll-list" id="outAppList"><div class="empty-msg">No active audio apps</div></div>
+        </div>
+      </div>
+      <div class="sound-body" id="sndMicBody" style="display:none">
+        <div class="glass vslider-card">
+          <span class="card-lbl">Microphone</span>
+          <div class="vol-ring-wrap">
+            <div class="vol-ring" id="micCap">
+              <svg viewBox="0 0 120 120">
+                <defs><linearGradient id="gradMic" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#30D158"/><stop offset="100%" stop-color="#64D2FF"/></linearGradient></defs>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10" stroke-linecap="round" stroke-dasharray="235.62 314.16" transform="rotate(135 60 60)"/>
+                <circle id="micArc" class="dial-arc" cx="60" cy="60" r="50" fill="none" stroke="url(#gradMic)" stroke-width="10" stroke-linecap="round" stroke-dasharray="235.62 314.16" stroke-dashoffset="0" transform="rotate(135 60 60)"/>
+                <circle id="micKnob" cx="95.36" cy="95.36" r="6" fill="#fff" style="filter:drop-shadow(0 1px 4px rgba(0,0,0,0.45))"/>
+              </svg>
+              <div class="vol-ring-center"><div class="vol-ring-pct" id="micPct">100%</div><div class="vol-ring-sub">INPUT</div></div>
+            </div>
+          </div>
+          <div class="vslider-actions">
+            <div class="pill-act tap" id="micMuteBtn" onclick="toggleMicMute()">Mute</div>
+            <div class="pill-act discord tap" onclick="fireAction('discord_mute','Discord Mute')">Discord</div>
+          </div>
+        </div>
+        <div class="glass list-card">
+          <span class="card-lbl">Apps Using Mic</span>
+          <div class="scroll-list" id="micAppList"><div class="empty-msg">No apps using mic</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2: SYSTEM -->
+    <section class="sec sec-col" id="sec-2">
+      <div style="display:flex;justify-content:center">
+        <div class="seg">
+          <div class="seg-btn active" id="sysCtrlTab" onclick="setSysTab(true)">Controls & Tasks</div>
+          <div class="seg-btn" id="sysRgbTab" onclick="setSysTab(false)">ARGB (Fans & Keyboard)</div>
+        </div>
+      </div>
+      <div class="split-2" id="sysCtrlBody">
+        <div class="glass quick-col" id="sysQuickList"></div>
+        <div class="glass list-card" style="flex:0.64">
+          <span class="card-lbl">Open Apps — End Task</span>
+          <div class="scroll-list" id="openTasksList"><div class="empty-msg">No open desktop apps</div></div>
+        </div>
+      </div>
+      <div class="split-2" id="sysRgbBody" style="display:none">
+        <div class="glass wheel-card">
+          <div class="wheel-hdr">
+            <span class="card-lbl">Color Wheel</span>
+            <div class="hex-pill"><span class="hex-dot" id="rgbDot"></span><span id="rgbHex">#0A84FF</span></div>
+          </div>
+          <div class="wheel-box"><canvas id="rgbCanvas"></canvas></div>
+          <div class="swatches" id="rgbSwatches"></div>
+        </div>
+        <div class="rgb-right">
+          <div class="glass rgb-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span class="card-lbl">Target Device</span>
+              <span class="fx-pill tap" style="padding:4px 10px;color:var(--cyan)" onclick="fireAction('phantom_tkl','Phantom TKL')">Phantom App</span>
+            </div>
+            <div class="seg" style="width:100%">
+              <div class="seg-btn active" style="flex:1;text-align:center" id="tgt-both" onclick="setRgbTarget('both')">Both</div>
+              <div class="seg-btn" style="flex:1;text-align:center" id="tgt-fans" onclick="setRgbTarget('fans')">Fans</div>
+              <div class="seg-btn" style="flex:1;text-align:center" id="tgt-keyboard" onclick="setRgbTarget('keyboard')">Keyboard</div>
+            </div>
+          </div>
+          <div class="glass fx-trigger tap" onclick="openFxModal(true)">
+            <div><div class="card-lbl">LED Effect</div><div class="fx-val" id="fxActiveLbl">Static</div></div>
+            <div class="fx-pill">Effects ▾</div>
+          </div>
+          <div class="glass rgb-panel">
+            <div style="display:flex;justify-content:space-between"><span class="card-lbl">Brightness</span><span class="card-lbl" id="brLbl" style="color:var(--cyan)">80%</span></div>
+            <div class="cap-slider thick" id="brSlider"><div class="cap-fill" id="brFill" style="width:80%"></div></div>
+          </div>
+          <div class="glass rgb-panel">
+            <span class="card-lbl">Animation Speed</span>
+            <div class="seg" style="width:100%">
+              <div class="seg-btn" style="flex:1;text-align:center" id="sp-0" onclick="setRgbSpeed(0)">Slow</div>
+              <div class="seg-btn active" style="flex:1;text-align:center" id="sp-1" onclick="setRgbSpeed(1)">Med</div>
+              <div class="seg-btn" style="flex:1;text-align:center" id="sp-2" onclick="setRgbSpeed(2)">Fast</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3: POWER -->
+    <section class="sec" id="sec-3">
+      <div class="power-grid" id="powerGrid"></div>
+    </section>
+
+    <!-- 4: APPS -->
+    <section class="sec" id="sec-4">
+      <div class="glass list-card" style="flex:0.5;gap:8px">
+        <span class="card-lbl">Social & Media</span>
+        <div id="socialAppsList" style="flex:1;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="glass list-card" style="flex:0.5;gap:8px">
+        <span class="card-lbl">Tools & Utilities</span>
+        <div class="tools-grid" id="toolAppsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 5: MOUSE -->
+    <section class="sec sec-col" id="sec-5">
+      <div class="mouse-kpis" id="atkKpis">
+        <div class="glass kpi-card"><div><div class="card-lbl">Connection</div><div class="kpi-v" id="mMode">--</div></div></div>
+        <div class="glass kpi-card"><div><div class="card-lbl">Power</div><div class="kpi-v" id="mState">--</div></div></div>
+        <div class="glass kpi-card"><div><div class="card-lbl">Voltage</div><div class="kpi-v" id="mVolt">-- mV</div></div></div>
+      </div>
+      <div class="split-2">
+        <div class="glass wheel-card" id="atkBatCard" style="flex:0.34;justify-content:center">
+          <span class="card-lbl">Battery</span>
+          <div class="ring-wrap" style="width:136px;height:136px">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="11"/>
+              <circle id="mBatArc" cx="60" cy="60" r="50" fill="none" stroke="var(--green)" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+            </svg>
+            <div class="ring-center"><div class="ring-val" id="mBatVal">--%</div><div class="ring-sub">ATK WIRELESS</div></div>
+          </div>
+        </div>
+        <div class="rgb-right" style="flex:0.66;justify-content:center">
+          <div class="glass rgb-panel" style="flex:1;justify-content:center;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="card-lbl">Windows Pointer Speed</span>
+              <span class="card-lbl" id="winSpdLbl" style="color:var(--cyan)">10 / 20</span>
+            </div>
+            <div class="cap-slider thick" id="winSpdSlider"><div class="cap-fill" id="winSpdFill" style="width:47%"></div></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="pill-act tap" id="winAccelBtn" onclick="toggleWinAccel()">Precision: ON</div>
+              <div class="seg" style="flex:1">
+                <div class="seg-btn" style="flex:1;text-align:center" id="scr-1" onclick="setWinScroll(1)">1L</div>
+                <div class="seg-btn active" style="flex:1;text-align:center" id="scr-3" onclick="setWinScroll(3)">3L</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="scr-6" onclick="setWinScroll(6)">6L</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="scr-10" onclick="setWinScroll(10)">10L</div>
+              </div>
+            </div>
+          </div>
+          <div id="atkCfgWrap" style="display:flex;gap:10px">
+            <div class="glass rgb-panel" style="flex:1;justify-content:center">
+              <span class="card-lbl">Polling Rate</span>
+              <div class="seg" style="width:100%">
+                <div class="seg-btn" style="flex:1;text-align:center" id="poll-125" onclick="setMouse(125,null)">125</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="poll-250" onclick="setMouse(250,null)">250</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="poll-500" onclick="setMouse(500,null)">500</div>
+                <div class="seg-btn active" style="flex:1;text-align:center" id="poll-1000" onclick="setMouse(1000,null)">1K</div>
+              </div>
+            </div>
+            <div class="glass rgb-panel" style="flex:1;justify-content:center">
+              <span class="card-lbl">DPI Stage</span>
+              <div class="seg" style="width:100%">
+                <div class="seg-btn active" style="flex:1;text-align:center" id="dpi-0" onclick="setMouse(null,0)">1</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="dpi-1" onclick="setMouse(null,1)">2</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="dpi-2" onclick="setMouse(null,2)">3</div>
+                <div class="seg-btn" style="flex:1;text-align:center" id="dpi-3" onclick="setMouse(null,3)">4</div>
+              </div>
+            </div>
+          </div>
+          <div class="glass rgb-panel" id="atkFallbackNote" style="display:none;text-align:center;color:var(--muted);font-size:11px">
+            Universal Windows pointer controls active · ATK 2.4G wireless telemetry auto-enables when detected
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Auto-Hiding LED Effects Modal -->
+<div class="fx-overlay" id="fxOverlay" onclick="if(event.target===this)openFxModal(false)">
+  <div class="glass fx-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span class="card-lbl">LED Effects (Fans + Keyboard)</span>
+      <span class="fx-pill tap" style="padding:4px 10px" onclick="openFxModal(false)">Close</span>
+    </div>
+    <div class="fx-grid" id="fxGrid"></div>
+  </div>
+</div>
+
+<!-- Glass Confirm / Server Modal -->
+<div class="fx-overlay" id="dialogOverlay" onclick="if(event.target===this)closeDialog()">
+  <div class="glass modal-card" id="dialogBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>',
+  apps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>',
+  mouse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+  linux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><polyline points="7 9 10 12 7 15"/><line x1="12" y1="15" x2="17" y2="15"/></svg>',
+  snip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>',
+  desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  task: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12h8"/></svg>'
+};
+
+const TABS = [
+  ['Home', ICONS.home], ['Sound', ICONS.sound], ['System', ICONS.system],
+  ['Power', ICONS.power], ['Apps', ICONS.apps], ['Mouse', ICONS.mouse]
+];
+const RGB_MODES = [
+  ['off','Off'], ['static','Static'], ['breathing','Breathing'], ['flashing','Flashing'],
+  ['double_flash','Dbl Flash'], ['lightning','Lightning'], ['meteor','Meteor'], ['water_drop','Water Drop'],
+  ['color_ring','Color Ring'], ['planetary','Planetary'], ['energy','Energy'], ['color_shift','Color Shift'],
+  ['color_wave','Color Wave'], ['rainbow','Rainbow'], ['rainbow_wave','Rainbow Wave'], ['fire','Fire']
+];
+const RGB_SWATCHES = [[10,132,255],[100,210,255],[48,209,88],[191,90,242],[255,55,95],[255,255,255]];
+
+const bridge = window.AndroidDeck || null;
+let connMode = bridge ? bridge.getConnMode() : (localStorage.getItem('conn_mode') || 'usb');
+let wifiUrl = bridge ? bridge.getWifiUrl() : (localStorage.getItem('wifi_url') || 'http://192.168.1.100:8765');
+let fxTimer = null;
+let mediaSeeking = false, seekLockUntil = 0, mediaDur = 0, lastThumbId = '';
+let masterMuted = false, micMuted = false, dragOutPid = -1, dragMicPid = -1;
+let lastOutKey = '', lastMicKey = '', lastTasksKey = '', buttonsLoaded = false;
+let rgbMode = 'static', rgbTarget = 'both', rgbR = 10, rgbG = 132, rgbB = 255, rgbBright = 8, rgbSpeed = 1, lastRgbSent = 0;
+
+function haptic() { try { bridge && bridge.haptic(); } catch(e){} }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+function fmtTime(s) { s = Math.max(0, s|0); const h = (s/3600)|0, m = ((s%3600)/60)|0, r = s%60; return h ? `${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}` : `${m}:${String(r).padStart(2,'0')}`; }
+
+// Top Clock & Navigation
+function updateClock() { const d = new Date(); document.getElementById('clockTxt').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+setInterval(updateClock, 5000); updateClock();
+
+function selectTab(idx) {
+  haptic();
+  document.querySelectorAll('.sec').forEach((s, i) => s.classList.toggle('active', i === idx));
+  document.querySelectorAll('.dock-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  if (idx === 2 && !document.getElementById('sysRgbBody').style.display.includes('none')) initWheel();
+}
+
+// Mode Switcher
+function updateModeUi() {
+  document.getElementById('modeUsb').classList.toggle('active', connMode !== 'wifi');
+  document.getElementById('modeWifi').classList.toggle('active', connMode === 'wifi');
+}
+function switchMode(m) {
+  haptic(); connMode = m; updateModeUi();
+  if (bridge) bridge.setConnMode(m);
+  else { localStorage.setItem('conn_mode', m); toast(m === 'wifi' ? 'Wi-Fi: ' + wifiUrl : 'USB Mode'); }
+}
+
+// Ring Helper (r=50 -> C=314.16)
+function setRing(id, pct) {
+  const p = Math.max(0, Math.min(100, pct));
+  document.getElementById(id).style.strokeDashoffset = (314.16 * (1 - p / 100)).toFixed(2);
+}
+
+// API Helpers
+async function apiGet(path) {
+  const r = await fetch(path, { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function apiPost(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  return r.ok ? r.json() : null;
+}
+
+async function fireAction(id, label) {
+  haptic();
+  try {
+    const r = await apiPost('/api/action', { id });
+    toast(r && r.message ? r.message : label);
+  } catch { toast('Failed: ' + label); }
+}
+
+function confirmAction(id, title, msg) {
+  haptic();
+  const box = document.getElementById('dialogBox');
+  box.innerHTML = `<div style="font-size:17px;font-weight:700">${title}</div><div style="font-size:13px;color:var(--muted)">${msg}</div>
+    <div class="modal-btns"><button class="m-btn" onclick="closeDialog()">Cancel</button><button class="m-btn danger" onclick="closeDialog();fireAction('${id}','${title}')">Confirm</button></div>`;
+  document.getElementById('dialogOverlay').classList.add('open');
+}
+function openServerModal() {
+  haptic();
+  const box = document.getElementById('dialogBox');
+  box.innerHTML = `<div style="font-size:17px;font-weight:700">PC Deck Connection</div>
+    <div style="font-size:12px;color:var(--muted)">USB: http://127.0.0.1:8765</div>
+    <input class="modal-input" id="wifiIn" value="${wifiUrl}" placeholder="http://192.168.x.x:8765"/>
+    <div class="modal-btns">
+      <button class="m-btn" onclick="closeDialog()">Cancel</button>
+      <button class="m-btn" onclick="closeDialog();switchMode('usb')">Use USB</button>
+      <button class="m-btn primary" onclick="saveWifi()">Use Wi-Fi</button>
+    </div>`;
+  document.getElementById('dialogOverlay').classList.add('open');
+}
+function saveWifi() {
+  const v = document.getElementById('wifiIn').value.trim().replace(/\/+$/, '');
+  if (!v) return;
+  wifiUrl = v; closeDialog();
+  if (bridge) bridge.setWifiUrlAndConnect(v);
+  else { localStorage.setItem('wifi_url', v); switchMode('wifi'); }
+}
+function closeDialog() { document.getElementById('dialogOverlay').classList.remove('open'); }
+function openExternal(url) { haptic(); if (bridge && bridge.openUrl) bridge.openUrl(url); else window.open(url, '_blank'); }
+function openAboutModal() {
+  haptic();
+  const box = document.getElementById('dialogBox');
+  box.innerHTML = `<div class="about-card" style="display:flex;flex-direction:column;width:100%">
+    <img class="about-avatar" src="/avatar.jpg" alt="Deyn_Zypher" onerror="this.style.display='none'" />
+    <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px">PC Deck</div>
+    <div style="font-size:12px;color:var(--muted)">Built by <strong style="color:#fff">DeynZypher-Xp</strong> · Windows Telemetry &amp; Stream Deck</div>
+    <button class="tg-btn tap" onclick="openExternal('https://t.me/Deyn_Zypher')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      Message @Deyn_Zypher
+    </button>
+    <div class="modal-btns" style="width:100%;justify-content:space-between;margin-top:2px">
+      <button class="m-btn" style="flex:1" onclick="openExternal('https://github.com/DeynZypher-Xp/pc-deck')">GitHub Repo</button>
+      <button class="m-btn primary" style="flex:1" onclick="closeDialog()">Close</button>
+    </div>
+  </div>`;
+  document.getElementById('dialogOverlay').classList.add('open');
+}
+
+// Custom Slider Attachment
+function bindHSlider(el, fillEl, onDrag, onCommit) {
+  const calc = x => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)); };
+  let active = false;
+  el.addEventListener('touchstart', e => { active = true; const p = calc(e.touches[0].clientX); fillEl.style.width = (p*100)+'%'; onDrag(p); }, {passive:true});
+  el.addEventListener('touchmove', e => { if (!active) return; const p = calc(e.touches[0].clientX); fillEl.style.width = (p*100)+'%'; onDrag(p); }, {passive:true});
+  el.addEventListener('touchend', e => { if (!active) return; active = false; const p = parseFloat(fillEl.style.width)/100; onCommit(p); });
+  el.addEventListener('mousedown', e => { active = true; const p = calc(e.clientX); fillEl.style.width = (p*100)+'%'; onDrag(p); });
+  window.addEventListener('mousemove', e => { if (!active) return; const p = calc(e.clientX); fillEl.style.width = (p*100)+'%'; onDrag(p); });
+  window.addEventListener('mouseup', () => { if (!active) return; active = false; onCommit(parseFloat(fillEl.style.width)/100); });
+}
+
+function setDialRing(arcId, knobId, pct) {
+  const p = Math.max(0, Math.min(100, pct));
+  document.getElementById(arcId).style.strokeDashoffset = (235.62 * (1 - p / 100)).toFixed(2);
+  const rad = (135 + (p / 100) * 270) * Math.PI / 180;
+  const k = document.getElementById(knobId);
+  k.setAttribute('cx', (60 + 50 * Math.cos(rad)).toFixed(2));
+  k.setAttribute('cy', (60 + 50 * Math.sin(rad)).toFixed(2));
+}
+
+function bindRingDial(el, arcId, knobId, pctEl, targetName) {
+  let dragging = false, lastSent = -1, lastSentAt = 0;
+  el._val = 50;
+  el._lockUntil = 0;
+  const push = force => {
+    const now = Date.now();
+    if (el._val !== lastSent && (force || now - lastSentAt >= 55)) {
+      lastSent = el._val;
+      lastSentAt = now;
+      apiPost('/api/audio', { target: targetName, pct: el._val });
+    }
+  };
+  const setFromXY = (x, y) => {
+    const r = el.getBoundingClientRect();
+    const deg = (Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180 / Math.PI + 360) % 360;
+    const rel = (deg - 135 + 360) % 360;
+    const pct = rel <= 270 ? Math.round((rel / 270) * 100) : (rel < 315 ? 100 : 0);
+    el._val = pct;
+    setDialRing(arcId, knobId, pct);
+    pctEl.textContent = pct + '%';
+    push(false);
+  };
+  el.addEventListener('touchstart', e => { dragging = true; el._dragging = true; setFromXY(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  el.addEventListener('touchmove', e => { if (dragging) setFromXY(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  el.addEventListener('touchend', () => { if (!dragging) return; dragging = false; el._dragging = false; el._lockUntil = Date.now() + 700; push(true); });
+  el.addEventListener('mousedown', e => { dragging = true; el._dragging = true; setFromXY(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => { if (dragging) setFromXY(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; el._dragging = false; el._lockUntil = Date.now() + 700; push(true); });
+}
+
+// Media
+function mediaCtrl(action) { haptic(); apiPost('/api/media', { action }); }
+function renderMedia(m) {
+  if (!m || !m.active) {
+    document.getElementById('mApp').textContent = 'Idle';
+    document.getElementById('mTitle').textContent = 'Nothing Playing';
+    document.getElementById('mArtist').textContent = 'Play media on your PC';
+    document.getElementById('mPlayBtn').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    if (!mediaSeeking && Date.now() >= seekLockUntil) {
+      mediaDur = 0; document.getElementById('mFill').style.width = '0%';
+      document.getElementById('mPos').textContent = '0:00'; document.getElementById('mDur').textContent = '0:00';
+    }
+    if (lastThumbId) { lastThumbId = ''; document.getElementById('mThumb').style.display = 'none'; document.getElementById('mArtFallback').style.display = 'flex'; }
+    return;
+  }
+  document.getElementById('mApp').textContent = m.app || 'Media';
+  document.getElementById('mTitle').textContent = m.title || 'Unknown Title';
+  document.getElementById('mArtist').textContent = m.artist || m.album || m.app || '';
+  const playing = (m.status || '').toLowerCase() === 'playing';
+  document.getElementById('mPlayBtn').innerHTML = playing
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  mediaDur = Math.max(1, m.dur || 0);
+  if (!mediaSeeking && Date.now() >= seekLockUntil) {
+    const pos = Math.max(0, Math.min(m.pos || 0, mediaDur));
+    document.getElementById('mFill').style.width = ((pos / mediaDur) * 100).toFixed(1) + '%';
+    document.getElementById('mPos').textContent = fmtTime(pos);
+    document.getElementById('mDur').textContent = fmtTime(m.dur || 0);
+  }
+  if (!m.thumb_id) {
+    if (lastThumbId) { lastThumbId = ''; document.getElementById('mThumb').style.display = 'none'; document.getElementById('mArtFallback').style.display = 'flex'; }
+  } else if (m.thumb_id !== lastThumbId) {
+    lastThumbId = m.thumb_id;
+    const img = document.getElementById('mThumb');
+    img.onload = () => { img.style.display = 'block'; document.getElementById('mArtFallback').style.display = 'none'; };
+    img.src = '/api/media/thumb?t=' + encodeURIComponent(m.thumb_id);
+  }
+}
+
+// Sound
+function setSoundTab(isOut) {
+  haptic();
+  document.getElementById('sndOutTab').classList.toggle('active', isOut);
+  document.getElementById('sndMicTab').classList.toggle('active', !isOut);
+  document.getElementById('sndOutBody').style.display = isOut ? 'flex' : 'none';
+  document.getElementById('sndMicBody').style.display = isOut ? 'none' : 'flex';
+}
+function toggleMasterMute() { haptic(); masterMuted = !masterMuted; apiPost('/api/audio', { target: 'master', mute: masterMuted }); }
+function toggleMicMute() { haptic(); micMuted = !micMuted; apiPost('/api/audio', { target: 'mic', mute: micMuted }); }
+
+function syncMixer(listEl, apps, prevKey, isMic) {
+  if (!apps || !apps.length) {
+    if (prevKey !== '') listEl.innerHTML = `<div class="empty-msg">${isMic ? 'No apps using mic' : 'No active audio apps'}</div>`;
+    return '';
+  }
+  const key = apps.map(a => a.pid).join(',');
+  if (key !== prevKey) {
+    listEl.innerHTML = '';
+    apps.forEach(a => {
+      const row = document.createElement('div'); row.className = 'mixer-row'; row.dataset.pid = a.pid;
+      row.innerHTML = `<div class="mixer-name">${a.name}</div><div class="cap-slider thick" style="flex:1"><div class="cap-fill"></div></div><div class="mixer-pct"></div><div class="mute-sq tap">${ICONS.vol}</div>`;
+      const sl = row.querySelector('.cap-slider'), fl = row.querySelector('.cap-fill'), pc = row.querySelector('.mixer-pct'), mb = row.querySelector('.mute-sq');
+      bindHSlider(sl, fl, p => { if (isMic) dragMicPid = a.pid; else dragOutPid = a.pid; pc.textContent = Math.round(p*100)+'%'; }, p => {
+        const val = Math.round(p*100); if (isMic) dragMicPid = -1; else dragOutPid = -1;
+        apiPost('/api/audio', { target: isMic ? 'mic_app' : 'app', pid: a.pid, pct: val });
+      });
+      mb.onclick = () => { haptic(); const nm = !mb.classList.contains('muted'); mb.classList.toggle('muted', nm); apiPost('/api/audio', { target: isMic ? 'mic_app' : 'app', pid: a.pid, mute: nm }); };
+      listEl.appendChild(row);
+    });
+  }
+  const dragPid = isMic ? dragMicPid : dragOutPid;
+  apps.forEach(a => {
+    if (a.pid === dragPid) return;
+    const row = listEl.querySelector(`[data-pid="${a.pid}"]`);
+    if (!row) return;
+    row.querySelector('.cap-fill').style.width = a.pct + '%';
+    row.querySelector('.mixer-pct').textContent = a.muted ? 'MUTE' : (a.pct + '%');
+    const mb = row.querySelector('.mute-sq');
+    mb.classList.toggle('muted', !!a.muted);
+    mb.innerHTML = a.muted ? ICONS.mute : (isMic ? ICONS.mic : ICONS.vol);
+  });
+  return key;
+}
+
+function renderAudio(a) {
+  const mc = document.getElementById('masterCap');
+  if (a.master && !mc._dragging && Date.now() >= (mc._lockUntil || 0)) {
+    masterMuted = !!a.master.muted;
+    mc.classList.toggle('muted', masterMuted);
+    mc._val = a.master.pct;
+    setDialRing('masterArc', 'masterKnob', a.master.pct);
+    document.getElementById('masterPct').textContent = masterMuted ? 'MUTE' : (a.master.pct + '%');
+    const mb = document.getElementById('masterMuteBtn');
+    mb.textContent = masterMuted ? 'Unmute' : 'Mute'; mb.classList.toggle('danger', masterMuted);
+  }
+  const mic = document.getElementById('micCap');
+  if (a.mic && !mic._dragging && Date.now() >= (mic._lockUntil || 0)) {
+    micMuted = !!a.mic.muted;
+    mic.classList.toggle('muted', micMuted);
+    mic._val = a.mic.pct;
+    setDialRing('micArc', 'micKnob', a.mic.pct);
+    document.getElementById('micPct').textContent = micMuted ? 'MUTE' : (a.mic.pct + '%');
+    const mb = document.getElementById('micMuteBtn');
+    mb.textContent = micMuted ? 'Unmute' : 'Mute'; mb.classList.toggle('danger', micMuted);
+  }
+  lastOutKey = syncMixer(document.getElementById('outAppList'), a.apps, lastOutKey, false);
+  lastMicKey = syncMixer(document.getElementById('micAppList'), a.mic_apps, lastMicKey, true);
+}
+
+// System & ARGB
+function setSysTab(isCtrl) {
+  haptic();
+  document.getElementById('sysCtrlTab').classList.toggle('active', isCtrl);
+  document.getElementById('sysRgbTab').classList.toggle('active', !isCtrl);
+  document.getElementById('sysCtrlBody').style.display = isCtrl ? 'flex' : 'none';
+  document.getElementById('sysRgbBody').style.display = isCtrl ? 'none' : 'flex';
+  if (!isCtrl) setTimeout(initWheel, 20);
+}
+function renderTasks(t) {
+  const list = document.getElementById('openTasksList');
+  const arr = (t && t.tasks) || [];
+  if (!arr.length) { if (lastTasksKey !== '') { lastTasksKey = ''; list.innerHTML = '<div class="empty-msg">No open desktop apps</div>'; } return; }
+  const key = arr.map(x => `${x.pid}:${x.title}`).join('|');
+  if (key === lastTasksKey) return;
+  lastTasksKey = key; list.innerHTML = '';
+  arr.forEach(item => {
+    const r = document.createElement('div'); r.className = 'mixer-row';
+    r.innerHTML = `<div class="row-txt"><div class="row-t">${item.name}</div><div class="row-s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.title}</div></div><div class="end-btn tap">End Task</div>`;
+    r.querySelector('.end-btn').onclick = () => { haptic(); apiPost('/api/tasks/end', { pid: item.pid }).then(() => { lastTasksKey = ''; toast('Ended: ' + item.name); }); };
+    list.appendChild(r);
+  });
+}
+
+function setRgbTarget(t) { haptic(); rgbTarget = t; ['both','fans','keyboard'].forEach(k => document.getElementById('tgt-'+k).classList.toggle('active', k===t)); sendRgb(); }
+function setRgbSpeed(s) { haptic(); rgbSpeed = s; [0,1,2].forEach(k => document.getElementById('sp-'+k).classList.toggle('active', k===s)); sendRgb(); }
+function openFxModal(open) {
+  clearTimeout(fxTimer);
+  document.getElementById('fxOverlay').classList.toggle('open', open);
+  if (open) fxTimer = setTimeout(() => openFxModal(false), 5000);
+}
+function sendRgb() { apiPost('/api/rgb', { target: rgbTarget, mode: rgbMode, r: rgbR, g: rgbG, b: rgbB, brightness: rgbBright, speed: rgbSpeed }); }
+function updateRgbPreview() {
+  const hex = '#' + [rgbR,rgbG,rgbB].map(v => v.toString(16).padStart(2,'0').toUpperCase()).join('');
+  document.getElementById('rgbDot').style.background = hex;
+  document.getElementById('rgbHex').textContent = hex;
+}
+
+let wheelState = { h: 212, s: 0.96, r: 0, cx: 0, cy: 0, ready: false };
+function rgbToHsv(r,g,b) {
+  r/=255; g/=255; b/=255; const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
+  let h=0; if (d) { if(max===r) h=((g-b)/d)%6; else if(max===g) h=(b-r)/d+2; else h=(r-g)/d+4; h=Math.round(h*60); if(h<0) h+=360; }
+  return [h, max ? d/max : 0];
+}
+function hsvToRgb(h,s,v=1) {
+  const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;} else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  return [Math.round((r+m)*255), Math.round((g+m)*255), Math.round((b+m)*255)];
+}
+function drawWheel() {
+  const cv = document.getElementById('rgbCanvas'), ctx = cv.getContext('2d');
+  const { cx, cy, r, h, s } = wheelState; if (r <= 10) return;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const dpr = window.devicePixelRatio || 1;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  for (let a = 0; a < 360; a += 2) {
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r + 2, (a - 1.5)*Math.PI/180, (a + 1.5)*Math.PI/180);
+    ctx.closePath(); ctx.fillStyle = `hsl(${a},100%,50%)`; ctx.fill();
+  }
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2*dpr; ctx.stroke();
+  const rad = h * Math.PI / 180, tx = cx + Math.cos(rad)*s*r, ty = cy + Math.sin(rad)*s*r;
+  ctx.beginPath(); ctx.arc(tx, ty, 10*dpr, 0, Math.PI*2); ctx.fillStyle = `rgb(${rgbR},${rgbG},${rgbB})`; ctx.fill();
+  ctx.lineWidth = 3*dpr; ctx.strokeStyle = '#fff'; ctx.stroke();
+}
+function initWheel() {
+  const cv = document.getElementById('rgbCanvas'), box = cv.parentElement;
+  const size = Math.min(box.clientWidth, box.clientHeight); if (size < 40) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = size + 'px'; cv.style.height = size + 'px';
+  cv.width = size * dpr; cv.height = size * dpr;
+  wheelState.cx = cv.width / 2; wheelState.cy = cv.height / 2; wheelState.r = (cv.width / 2) - 14 * dpr;
+  drawWheel();
+  if (wheelState.ready) return; wheelState.ready = true;
+  const pick = (x, y, fin) => {
+    const rect = cv.getBoundingClientRect(), dpr2 = cv.width / rect.width;
+    const dx = (x - rect.left)*dpr2 - wheelState.cx, dy = (y - rect.top)*dpr2 - wheelState.cy;
+    wheelState.s = Math.min(1, Math.hypot(dx, dy) / wheelState.r);
+    wheelState.h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    [rgbR, rgbG, rgbB] = hsvToRgb(wheelState.h, wheelState.s, 1);
+    updateRgbPreview(); drawWheel();
+    document.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+    if (rgbMode === 'off') { rgbMode = 'static'; updateFxUi(); }
+    const now = Date.now();
+    if (fin || now - lastRgbSent >= 80) { lastRgbSent = now; sendRgb(); }
+  };
+  let drag = false;
+  cv.addEventListener('touchstart', e => { drag=true; pick(e.touches[0].clientX, e.touches[0].clientY, false); }, {passive:true});
+  cv.addEventListener('touchmove', e => { if(drag) pick(e.touches[0].clientX, e.touches[0].clientY, false); }, {passive:true});
+  cv.addEventListener('touchend', e => { if(drag){ drag=false; pick(e.changedTouches[0].clientX, e.changedTouches[0].clientY, true); } });
+  cv.addEventListener('mousedown', e => { drag=true; pick(e.clientX, e.clientY, false); });
+  window.addEventListener('mousemove', e => { if(drag) pick(e.clientX, e.clientY, false); });
+  window.addEventListener('mouseup', e => { if(drag){ drag=false; pick(e.clientX, e.clientY, true); } });
+}
+function updateFxUi() {
+  document.querySelectorAll('.fx-btn').forEach(b => b.classList.toggle('active', b.dataset.m === rgbMode));
+  const f = RGB_MODES.find(x => x[0] === rgbMode);
+  document.getElementById('fxActiveLbl').textContent = f ? f[1] : rgbMode;
+}
+
+// Mouse
+let winMouseAccel = true, winSpdDragging = false;
+function setMouse(hz, dpi) { haptic(); const o={}; if(hz!==null) o.polling_hz=hz; if(dpi!==null) o.dpi_stage=dpi; apiPost('/api/mouse', o); }
+function toggleWinAccel() { haptic(); winMouseAccel = !winMouseAccel; document.getElementById('winAccelBtn').textContent = 'Precision: ' + (winMouseAccel ? 'ON' : 'OFF'); apiPost('/api/mouse', { accel: winMouseAccel }); }
+function setWinScroll(l) { haptic(); [1,3,6,10].forEach(x => document.getElementById('scr-'+x).classList.toggle('active', x===l)); apiPost('/api/mouse', { scroll_lines: l }); }
+function renderMouse(m) {
+  if (m && m.win) {
+    if (!winSpdDragging) {
+      const sp = Math.max(1, Math.min(20, m.win.speed || 10));
+      document.getElementById('winSpdLbl').textContent = sp + ' / 20';
+      document.getElementById('winSpdFill').style.width = (((sp - 1) / 19) * 100).toFixed(1) + '%';
+    }
+    winMouseAccel = !!m.win.accel;
+    const ab = document.getElementById('winAccelBtn');
+    ab.textContent = 'Precision: ' + (winMouseAccel ? 'ON' : 'OFF');
+    ab.classList.toggle('primary', winMouseAccel);
+    [1,3,6,10].forEach(x => document.getElementById('scr-'+x).classList.toggle('active', x === m.win.scroll_lines));
+  }
+  const hasAtk = !!(m && m.connected);
+  document.getElementById('atkKpis').style.display = hasAtk ? 'flex' : 'none';
+  document.getElementById('atkBatCard').style.display = hasAtk ? 'flex' : 'none';
+  document.getElementById('atkCfgWrap').style.display = hasAtk ? 'flex' : 'none';
+  document.getElementById('atkFallbackNote').style.display = hasAtk ? 'none' : 'block';
+  if (!hasAtk) return;
+  document.getElementById('mMode').textContent = m.mode || '2.4G Wireless';
+  document.getElementById('mState').textContent = m.charging ? 'Charging' : 'Not Charging';
+  document.getElementById('mState').style.color = m.charging ? 'var(--cyan)' : 'var(--green)';
+  document.getElementById('mVolt').textContent = (m.voltage_mv||0) + ' mV';
+  document.getElementById('mBatVal').textContent = (m.battery_pct||0) + '%';
+  setRing('mBatArc', m.battery_pct||0);
+  [125,250,500,1000].forEach(h => document.getElementById('poll-'+h).classList.toggle('active', h === m.polling_hz));
+  [0,1,2,3].forEach(d => document.getElementById('dpi-'+d).classList.toggle('active', d === m.dpi_stage));
+}
+
+// Buttons Hydration
+function renderButtons(btns) {
+  const sysQuick = document.getElementById('sysQuickList');
+  const pwrGrid = document.getElementById('powerGrid');
+  const socialList = document.getElementById('socialAppsList');
+  const toolGrid = document.getElementById('toolAppsGrid');
+  sysQuick.innerHTML = '<span class="card-lbl">Quick Actions</span>';
+  pwrGrid.innerHTML = ''; socialList.innerHTML = ''; toolGrid.innerHTML = '';
+
+  const iconFor = id => ({snip:ICONS.snip, desktop:ICONS.desktop, taskmgr:ICONS.task, lock:ICONS.lock, restart:ICONS.restart, shutdown:ICONS.power, fedora_boot:ICONS.linux}[id] || ICONS.app);
+  btns.forEach(b => {
+    if (b.group === 'System') {
+      const r = document.createElement('div'); r.className = 'action-row tap';
+      r.innerHTML = `<div class="icon-badge" style="background:${b.color}">${iconFor(b.id)}</div><div class="row-txt"><div class="row-t">${b.label}</div><div class="row-s">Tap to run</div></div>`;
+      r.onclick = () => fireAction(b.id, b.label);
+      sysQuick.appendChild(r);
+    } else if (b.group === 'Power') {
+      const t = document.createElement('div'); t.className = 'glass power-tile tap';
+      t.innerHTML = `<div class="power-ic" style="background:${b.color}">${iconFor(b.id)}</div><div class="power-lbl">${b.label}</div>`;
+      t.onclick = () => confirmAction(b.id, b.label, `Execute "${b.label}" on your PC now?`);
+      pwrGrid.appendChild(t);
+    } else if (b.group === 'Apps') {
+      if (['discord','whatsapp','youtube','telegram'].includes(b.id)) {
+        const r = document.createElement('div'); r.className = 'action-row tap';
+        r.innerHTML = `<div class="icon-badge" style="background:${b.color}">${iconFor(b.id)}</div><div class="row-txt"><div class="row-t">${b.label}</div><div class="row-s">Launch or minimize</div></div>`;
+        r.onclick = () => fireAction(b.id, b.label);
+        socialList.appendChild(r);
+      } else {
+        const t = document.createElement('div'); t.className = 'tool-tile tap';
+        t.innerHTML = `<div class="icon-badge" style="background:${b.color}">${iconFor(b.id)}</div><div class="row-t">${b.label}</div>`;
+        t.onclick = () => fireAction(b.id, b.label);
+        toolGrid.appendChild(t);
+      }
+    }
+  });
+}
+
+// Init Static UI
+(function init() {
+  updateModeUi();
+  const dock = document.getElementById('dock');
+  TABS.forEach(([name, ic], i) => {
+    const btn = document.createElement('div'); btn.className = 'dock-btn tap' + (i===0 ? ' active' : '');
+    btn.innerHTML = ic + `<span>${name}</span>`; btn.onclick = () => selectTab(i);
+    dock.appendChild(btn);
+  });
+
+  bindHSlider(document.getElementById('mScrubber'), document.getElementById('mFill'),
+    p => { mediaSeeking = true; document.getElementById('mPos').textContent = fmtTime(Math.round(p * mediaDur)); },
+    p => { mediaSeeking = false; seekLockUntil = Date.now() + 1500; const t = Math.round(p * mediaDur); document.getElementById('mPos').textContent = fmtTime(t); apiPost('/api/media', { action: 'seek', pos: t }); }
+  );
+  bindRingDial(document.getElementById('masterCap'), 'masterArc', 'masterKnob', document.getElementById('masterPct'), 'master');
+  bindRingDial(document.getElementById('micCap'), 'micArc', 'micKnob', document.getElementById('micPct'), 'mic');
+
+  const swBox = document.getElementById('rgbSwatches');
+  RGB_SWATCHES.forEach(([r,g,b], idx) => {
+    const s = document.createElement('div'); s.className = 'swatch' + (idx===0?' active':'');
+    s.style.background = `rgb(${r},${g},${b})`;
+    s.onclick = () => {
+      haptic(); rgbR=r; rgbG=g; rgbB=b; [wheelState.h, wheelState.s] = rgbToHsv(r,g,b);
+      updateRgbPreview(); drawWheel();
+      document.querySelectorAll('.swatch').forEach((el,i) => el.classList.toggle('active', i===idx));
+      if (rgbMode==='off'){ rgbMode='static'; updateFxUi(); }
+      sendRgb();
+    };
+    swBox.appendChild(s);
+  });
+  const fxGrid = document.getElementById('fxGrid');
+  RGB_MODES.forEach(([id, lbl]) => {
+    const b = document.createElement('div'); b.className = 'fx-btn tap' + (id==='static'?' active':'');
+    b.dataset.m = id; b.textContent = lbl;
+    b.onclick = () => { haptic(); rgbMode = id; updateFxUi(); sendRgb(); clearTimeout(fxTimer); fxTimer = setTimeout(() => openFxModal(false), 260); };
+    fxGrid.appendChild(b);
+  });
+  bindHSlider(document.getElementById('brSlider'), document.getElementById('brFill'),
+    p => { document.getElementById('brLbl').textContent = (Math.round(p*10)*10)+'%'; },
+    p => { rgbBright = Math.round(p*10); sendRgb(); }
+  );
+  bindHSlider(document.getElementById('winSpdSlider'), document.getElementById('winSpdFill'),
+    p => { winSpdDragging = true; document.getElementById('winSpdLbl').textContent = (1 + Math.round(p * 19)) + ' / 20'; },
+    p => { winSpdDragging = false; const sp = 1 + Math.round(p * 19); document.getElementById('winSpdLbl').textContent = sp + ' / 20'; apiPost('/api/mouse', { speed: sp }); }
+  );
+  updateRgbPreview();
+})();
+
+// Poller
+async function poll() {
+  try {
+    if (!buttonsLoaded) { const b = await apiGet('/api/buttons'); renderButtons(b.buttons); buttonsLoaded = true; }
+    const s = await apiGet('/api/stats');
+    document.getElementById('liveDot').classList.remove('off');
+    if (s.lan_ip && s.lan_ip !== '127.0.0.1') {
+      const w = `http://${s.lan_ip}:8765`;
+      if (w !== wifiUrl) { wifiUrl = w; if (bridge) bridge.saveWifiUrl(w); else localStorage.setItem('wifi_url', w); }
+    }
+    document.getElementById('cpuVal').textContent = s.cpu_pct.toFixed(1) + '%'; setRing('cpuArc', s.cpu_pct);
+    document.getElementById('cpuTempSub').textContent = s.cpu_temp_c != null ? Math.round(s.cpu_temp_c) + '°C' : '--°C';
+    if (s.ram) {
+      document.getElementById('ramSub').textContent = `RAM ${s.ram.used_gb.toFixed(1)} / ${s.ram.total_gb.toFixed(1)} GB`;
+      document.getElementById('ramBar').style.width = Math.min(100, s.ram.pct).toFixed(1) + '%';
+    }
+    if (s.gpu) {
+      document.getElementById('gpuVal').textContent = Math.round(s.gpu.pct) + '%'; setRing('gpuArc', s.gpu.pct);
+      document.getElementById('gpuTempSub').textContent = s.gpu.temp_c != null ? Math.round(s.gpu.temp_c) + '°C' : '--°C';
+      if (s.gpu.vram_used_mb != null && s.gpu.vram_total_mb != null) {
+        document.getElementById('vramSub').textContent = `VRAM ${(s.gpu.vram_used_mb/1024).toFixed(1)} / ${(s.gpu.vram_total_mb/1024).toFixed(0)} GB`;
+        document.getElementById('vramBar').style.width = Math.min(100, (s.gpu.vram_used_mb / Math.max(1, s.gpu.vram_total_mb)) * 100).toFixed(1) + '%';
+      } else {
+        document.getElementById('vramSub').textContent = 'VRAM N/A';
+        document.getElementById('vramBar').style.width = '0%';
+      }
+    }
+    if (s.disk) document.getElementById('diskVal').textContent = Math.round(s.disk.pct) + '%';
+    if (s.volume) document.getElementById('volVal').textContent = s.volume.muted ? 'MUTE' : s.volume.pct + '%';
+    if (s.uptime_s != null) document.getElementById('upVal').textContent = `${(s.uptime_s/3600)|0}h ${((s.uptime_s%3600)/60)|0}m`;
+    apiGet('/api/media').then(renderMedia).catch(()=>{});
+    apiGet('/api/audio').then(renderAudio).catch(()=>{});
+    apiGet('/api/tasks').then(renderTasks).catch(()=>{});
+    apiGet('/api/mouse').then(renderMouse).catch(()=>{});
+  } catch {
+    buttonsLoaded = false;
+    document.getElementById('liveDot').classList.add('off');
+  }
+}
+poll(); setInterval(poll, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.log
+android_app/build/
+android_app/debug.keystore
+*.idsig
+scratch/
