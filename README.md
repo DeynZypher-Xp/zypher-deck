@@ -8,6 +8,18 @@ Zero external Python dependencies (`stdlib` + `ctypes` + Windows Core Audio / Wi
 
 ---
 
+## Preview
+
+![Zypher Deck Preview 1](previews/preview-1.jpg)
+
+| | |
+| :---: | :---: |
+| ![Zypher Deck Preview 2](previews/preview-2.jpg) | ![Zypher Deck Preview 3](previews/preview-3.jpg) |
+| ![Zypher Deck Preview 4](previews/preview-4.jpg) | ![Zypher Deck Preview 5](previews/preview-5.jpg) |
+| ![Zypher Deck Preview 6](previews/preview-6.jpg) | ![Zypher Deck Preview 7](previews/preview-7.jpg) |
+
+---
+
 ## Features & Compatibility
 
 | Section | Works on Any Windows 10/11 PC | Optional Auto-Detected Hardware |
