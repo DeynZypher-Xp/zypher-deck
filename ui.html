@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>PC Deck</title>
+<title>Zypher Deck</title>
+<link rel="icon" type="image/png" href="/icon.png" />
 <style>
   :root {
     --glass: rgba(255, 255, 255, 0.055);
@@ -716,7 +717,7 @@ function confirmAction(id, title, msg) {
 function openServerModal() {
   haptic();
   const box = document.getElementById('dialogBox');
-  box.innerHTML = `<div style="font-size:17px;font-weight:700">PC Deck Connection</div>
+  box.innerHTML = `<div style="font-size:17px;font-weight:700">Zypher Deck Connection</div>
     <div style="font-size:12px;color:var(--muted)">USB: http://127.0.0.1:8765</div>
     <input class="modal-input" id="wifiIn" value="${wifiUrl}" placeholder="http://192.168.x.x:8765"/>
     <div class="modal-btns">
@@ -740,14 +741,14 @@ function openAboutModal() {
   const box = document.getElementById('dialogBox');
   box.innerHTML = `<div class="about-card" style="display:flex;flex-direction:column;width:100%">
     <img class="about-avatar" src="/avatar.jpg" alt="Deyn_Zypher" onerror="this.style.display='none'" />
-    <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px">PC Deck</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px">Zypher Deck</div>
     <div style="font-size:12px;color:var(--muted)">Built by <strong style="color:#fff">DeynZypher-Xp</strong> · Windows Telemetry &amp; Stream Deck</div>
     <button class="tg-btn tap" onclick="openExternal('https://t.me/Deyn_Zypher')">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
       Message @Deyn_Zypher
     </button>
     <div class="modal-btns" style="width:100%;justify-content:space-between;margin-top:2px">
-      <button class="m-btn" style="flex:1" onclick="openExternal('https://github.com/DeynZypher-Xp/pc-deck')">GitHub Repo</button>
+      <button class="m-btn" style="flex:1" onclick="openExternal('https://github.com/DeynZypher-Xp/zypher-deck')">GitHub Repo</button>
       <button class="m-btn primary" style="flex:1" onclick="closeDialog()">Close</button>
     </div>
   </div>`;

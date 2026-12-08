@@ -1,4 +1,6 @@
-# PC Deck
+# Zypher Deck
+
+<img src="icon.png" width="84" align="right" alt="Zypher Deck">
 
 Turn any Android phone into a fullscreen **iOS Liquid Glass PC Telemetry & Stream Deck** over USB (ADB) or Wi-Fi.
 
@@ -26,7 +28,7 @@ python server.py --host 0.0.0.0 --port 8765 --open-phone
 Or double-click `start_usb.bat`.
 
 ### 2. Install the Android App
-Install the prebuilt APK from [`release/pc-deck.apk`](release/pc-deck.apk) on your Android phone.
+Install the prebuilt APK from [`release/zypher-deck.apk`](release/zypher-deck.apk) on your Android phone.
 - **USB Mode**: Enable USB Debugging, plug in your phone, and tap **USB** (connects via `http://127.0.0.1:8765`).
 - **Wi-Fi Mode**: Tap the status pill (top-left) or **Wi-Fi**, enter your PC's LAN IP (shown in the server console or auto-synced over USB), and connect.
 - You can also open `http://<PC-IP>:8765` in any mobile or desktop browser.
@@ -40,5 +42,5 @@ powershell -ExecutionPolicy Bypass -File android_app/build_apk.ps1
 
 ## Author & Contact
 
-- **GitHub**: [DeynZypher-Xp](https://github.com/DeynZypher-Xp)
+- **GitHub**: [DeynZypher-Xp/zypher-deck](https://github.com/DeynZypher-Xp/zypher-deck)
 - **Telegram**: [@Deyn_Zypher](https://t.me/Deyn_Zypher)

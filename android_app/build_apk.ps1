@@ -27,8 +27,12 @@ if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 $Unaligned = Join-Path $OutDir "unaligned.apk"
 $Aligned = Join-Path $OutDir "aligned.apk"
 $FinalApk = Join-Path $OutDir "pc-deck.apk"
+$ResZip = Join-Path $AppDir "build\res.zip"
 
-& (Join-Path $BuildTools "aapt2.exe") link -I $AndroidJar --manifest (Join-Path $AppDir "AndroidManifest.xml") -o $Unaligned
+& (Join-Path $BuildTools "aapt2.exe") compile --dir (Join-Path $AppDir "res") -o $ResZip
+if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
+
+& (Join-Path $BuildTools "aapt2.exe") link -I $AndroidJar --manifest (Join-Path $AppDir "AndroidManifest.xml") -R $ResZip -o $Unaligned
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 Push-Location $OutDir

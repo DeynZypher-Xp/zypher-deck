@@ -1608,6 +1608,13 @@ class DeckHandler(BaseHTTPRequestHandler):
             else:
                 self._send_json(404, {"error": "avatar.jpg not found"})
             return
+        if path == "/icon.png":
+            ic_path = APP_DIR / "icon.png"
+            if ic_path.is_file():
+                self._send_bytes(200, "image/png", ic_path.read_bytes())
+            else:
+                self._send_json(404, {"error": "icon.png not found"})
+            return
         if path == "/api/buttons":
             self._send_json(200, {"buttons": PUBLIC_BUTTONS})
         elif path == "/api/stats":

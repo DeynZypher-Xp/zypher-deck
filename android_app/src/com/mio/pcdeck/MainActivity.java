@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
                 + "font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh'>"
                 + "<div style='background:rgba(28,28,34,0.85);border:1px solid rgba(255,255,255,0.16);"
                 + "border-radius:24px;padding:24px 28px;text-align:center;max-width:360px'>"
-                + "<div style='font-size:18px;font-weight:700;margin-bottom:6px'>PC Deck Offline</div>"
+                + "<div style='font-size:18px;font-weight:700;margin-bottom:6px'>Zypher Deck Offline</div>"
                 + "<div style='font-size:12px;color:#8E8E93;margin-bottom:18px'>Target: " + activeUrl() + "</div>"
                 + "<div style='display:flex;gap:10px;justify-content:center'>"
                 + "<button onclick='AndroidDeck.retry()' style='padding:10px 18px;border-radius:12px;border:none;background:#0A84FF;color:#fff;font-weight:700'>Retry</button>"
